@@ -135,6 +135,7 @@ nav ul{gap:22px;align-items:center}
 .fmt-row.is-soon .fmt-buy em{font-size:13px;font-family:Inter,sans-serif;font-weight:400;color:var(--muted)}
 .bm-add{background:var(--black);color:#fff;border:1px solid var(--black);padding:11px 18px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;transition:.2s}
 .bm-add:hover{background:var(--red);border-color:var(--red)}
+a.bm-add{display:inline-block;text-decoration:none;text-align:center}
 .bm-notify{background:none;border:1px solid var(--line);padding:10px 14px;font-size:10px;text-transform:uppercase;letter-spacing:.1em}
 .bm-notify:hover{border-color:var(--ink)}
 .notify{display:flex;gap:8px;width:100%}
@@ -249,3 +250,13 @@ body.lock{overflow:hidden}
 .bio-full[open] summary{background:var(--ink);border-color:var(--ink);color:#fff}
 .bio-full summary:after{content:" +"}
 .bio-full[open] summary:after{content:" –"}
+
+/* ---------- compartir ---------- */
+.share-strip{background:var(--black);color:#d9d1c2;padding:4px 0}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;font-size:10px;text-transform:uppercase;letter-spacing:.14em}
+.share-l{opacity:.65}
+.share a,.share button{color:inherit;background:none;border:0;border-bottom:1px solid transparent;padding:7px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:none;cursor:pointer}
+.share a:hover,.share button:hover,.share a:focus-visible,.share button:focus-visible{border-bottom-color:currentColor}
+.bm-body .share{color:var(--muted);margin:-8px 0 24px;padding:0 46px 10px 0;border-bottom:1px solid var(--line)}
+.bm-body .share a:hover,.bm-body .share button:hover{color:var(--red)}
+@media(max-width:540px){.share{gap:0 14px}.share a,.share button{padding:11px 0}.bm-body .share{margin-top:-4px}}
