@@ -26,7 +26,7 @@ const Shop = (() => {
     return SHOP.defaultStatus[k];
   }
   const price = (b, k) => (b.prices && b.prices[k] != null) ? b.prices[k] : SHOP.formats[k].price;
-  const buyable = b => FMT.filter(k => status(b, k) === 'available');
+  const buyable = b => FMT.filter(k => status(b, k) === 'available' && !SHOP.formats[k].free);
   function fromPrice(b) { const a = buyable(b); return a.length ? Math.min(...a.map(k => price(b, k))) : null; }
   function chips(b) {
     return FMT.filter(k => status(b, k) !== 'none').map(k =>
@@ -50,14 +50,14 @@ const Shop = (() => {
 
   /* ---------- carrito ---------- */
   let cart = [];
-  try { cart = JSON.parse(localStorage.getItem(KEY) || '[]').filter(i => byId(i.id) && SHOP.formats[i.fmt]); } catch (e) { cart = []; }
+  try { cart = JSON.parse(localStorage.getItem(KEY) || '[]').filter(i => byId(i.id) && SHOP.formats[i.fmt] && !SHOP.formats[i.fmt].free); } catch (e) { cart = []; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) { /* sin storage: queda en memoria */ } };
   const count = () => cart.reduce((n, i) => n + i.qty, 0);
   const total = () => cart.reduce((n, i) => n + price(byId(i.id), i.fmt) * i.qty, 0);
 
   function add(id, fmt) {
     const b = byId(id);
-    if (!b || status(b, fmt) !== 'available') return false;
+    if (!b || SHOP.formats[fmt].free || status(b, fmt) !== 'available') return false;
     const found = cart.find(i => i.id === id && i.fmt === fmt);
     if (found) { if (fmt === 'fisico') found.qty++; else { toast('Ya tenés «' + b.short + '» (' + SHOP.formats[fmt].short + ') en el carrito.'); return false; } }
     else cart.push({ id, fmt, qty: 1 });
@@ -120,7 +120,7 @@ const Shop = (() => {
 
   function lock(on) { document.body.classList.toggle('lock', on); }
   function closeAll() {
-    modal.classList.remove('open'); drawer.classList.remove('open'); lock(false);
+    modal.classList.remove('open'); drawer.classList.remove('open'); lock(false); clearHash();
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* nada */ } lastFocus = null; }
   }
 
@@ -132,12 +132,16 @@ const Shop = (() => {
     const rows = FMT.map(k => {
       const st = status(b, k), f = SHOP.formats[k];
       if (st === 'none') return '';
-      const action = st === 'available'
-        ? `<button class="bm-add" data-add="${esc(b.id)}" data-fmt="${k}">Agregar</button>`
-        : `<button class="bm-notify" data-notify="${k}">Avisarme</button>`;
+      if (f.free && st === 'available' && !b.readLink) return '';
+      const free = !!(f.free && st === 'available' && b.readLink);
+      const action = free
+        ? `<a class="bm-add bm-read" href="${esc(b.readLink)}" target="_blank" rel="noopener">Leer gratis ahora</a>`
+        : st === 'available'
+          ? `<button class="bm-add" data-add="${esc(b.id)}" data-fmt="${k}">Agregar</button>`
+          : `<button class="bm-notify" data-notify="${k}">Avisarme</button>`;
       return `<li class="fmt-row is-${st}">
         <div><b>${esc(f.label)}</b><span>${esc(f.detail)}</span></div>
-        <div class="fmt-buy"><em>${st === 'available' ? money(price(b, k)) : 'Próximamente'}</em>${action}</div>
+        <div class="fmt-buy">${free ? '' : `<em>${st === 'available' ? money(price(b, k)) : 'Próximamente'}</em>`}${action}</div>
         ${st === 'soon' ? `<form class="notify" data-notify-form="${k}" hidden><input type="email" required placeholder="Tu correo" aria-label="Correo para avisarte"><button class="btn gold" type="submit">Enviar</button></form>` : ''}
       </li>`;
     }).join('');
@@ -145,7 +149,9 @@ const Shop = (() => {
     if (b.readLink) links.push(`<a href="${esc(b.readLink)}" target="_blank" rel="noopener">${b.draft ? 'Ver edición web' : 'Lectura digital'} ↗</a>`);
     if (b.amazonLink) links.push(`<a href="${esc(b.amazonLink)}" target="_blank" rel="noopener">También en Amazon ↗</a>`);
     $('#bmBody').dataset.book = b.id;
+    const shareTitle = '«' + b.title + '»' + (b.author && b.author !== 'Por confirmar' ? ' · ' + b.author : '') + ' · Anitnegra Acilbuper Editores';
     $('#bmBody').innerHTML = `
+      ${shareBar(shareUrl(b), shareTitle, '«' + b.title + '»')}
       <div class="kicker">${b.draft ? 'Nueva incorporación' : 'Ficha editorial'}</div>
       <h2 id="bmTitle">${esc(b.title)}</h2>
       <div class="meta">${esc(meta)}</div>
@@ -155,14 +161,14 @@ const Shop = (() => {
       <ul class="fmt-list">${rows}</ul>
       ${links.length ? `<div class="bm-links">${links.join('')}</div>` : ''}`;
     drawer.classList.remove('open');
-    modal.classList.add('open'); lock(true);
+    modal.classList.add('open'); lock(true); setHash(b.id);
     $('.bm-close', modal).focus();
   }
 
   function onModalClick(e) {
     const n = e.target.closest('[data-notify]');
     if (n) { const f = $(`[data-notify-form="${n.dataset.notify}"]`, modal); f.hidden = !f.hidden; if (!f.hidden) $('input', f).focus(); }
-    if (e.target.closest('.bm-add')) setTimeout(() => { openCart(); }, 350);
+    if (e.target.closest('.bm-add:not(.bm-read)')) setTimeout(() => { openCart(); }, 350);
   }
   function onModalSubmit(e) {
     const form = e.target.closest('[data-notify-form]'); if (!form) return;
@@ -190,7 +196,7 @@ const Shop = (() => {
       return;
     }
     if (!cart.length) {
-      main.innerHTML = `<div class="cd-empty"><p>Todavía no agregaste ningún libro.</p><p class="muted">Elegí el formato que prefieras en la ficha de cada obra: ebook, libro navegable, audiolibro y, más adelante, edición impresa.</p><button class="btn" data-close>Ver catálogo</button></div>`;
+      main.innerHTML = `<div class="cd-empty"><p>Todavía no agregaste ningún libro.</p><p class="muted">Elegí el formato que prefieras en la ficha de cada obra: ebook, audiolibro y, más adelante, edición impresa. El libro navegable se lee gratis desde la ficha.</p><button class="btn" data-close>Ver catálogo</button></div>`;
       return;
     }
     const items = cart.map(i => {
@@ -251,13 +257,69 @@ const Shop = (() => {
       });
   }
 
+  /* ---------- compartir ---------- */
+  function baseUrl() {
+    const here = location.href.split('#')[0];
+    return (SHOP.siteUrl && /^https?:$/.test(location.protocol)) ? SHOP.siteUrl.replace(/\/+$/, '') + location.pathname : here;
+  }
+  const shareUrl = b => baseUrl() + '#obra=' + encodeURIComponent(b.id);
+  function shareBar(url, title, label) {
+    const u = encodeURIComponent(url), t = encodeURIComponent(title), tu = encodeURIComponent(title + '\n' + url);
+    const a = (href, txt, via) => `<a href="${href}" target="_blank" rel="noopener" aria-label="Compartir ${esc(label)} ${via}">${txt}</a>`;
+    return `<div class="share" role="group" aria-label="Compartir" data-share-url="${esc(url)}" data-share-title="${esc(title)}">` +
+      `<span class="share-l">Compartir</span>` +
+      a('https://wa.me/?text=' + tu, 'WhatsApp', 'en WhatsApp') +
+      a('https://www.facebook.com/sharer/sharer.php?u=' + u, 'Facebook', 'en Facebook') +
+      a('https://twitter.com/intent/tweet?text=' + t + '&url=' + u, 'X', 'en X') +
+      a('https://t.me/share/url?url=' + u + '&text=' + t, 'Telegram', 'en Telegram') +
+      `<a href="mailto:?subject=${t}&body=${tu}" aria-label="Compartir ${esc(label)} por correo">Correo</a>` +
+      `<button type="button" data-share-copy aria-label="Copiar el enlace de ${esc(label)}">Copiar enlace</button>` +
+      (navigator.share ? `<button type="button" data-share-native aria-label="Más opciones para compartir ${esc(label)}">Más…</button>` : '') +
+      `</div>`;
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+    return new Promise((res, rej) => {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy') ? res() : rej(); } catch (e) { rej(e); }
+      ta.remove();
+    });
+  }
+  function bindShare() {
+    document.addEventListener('click', e => {
+      const c = e.target.closest('[data-share-copy]');
+      if (c) {
+        const box = c.closest('.share');
+        copyText(box.dataset.shareUrl).then(() => toast('Enlace copiado.')).catch(() => toast('No se pudo copiar. Copialo desde la barra de direcciones.', 4500));
+        return;
+      }
+      const n = e.target.closest('[data-share-native]');
+      if (n) { const box = n.closest('.share'); navigator.share({ title: box.dataset.shareTitle, url: box.dataset.shareUrl }).catch(() => { /* cancelado */ }); }
+    });
+  }
+  function mountTopShare() {
+    const el = document.getElementById('topShare');
+    if (el) el.innerHTML = shareBar(baseUrl(), 'Anitnegra Acilbuper Editores · Libros y formatos', 'esta página');
+  }
+  /* enlace directo a una obra: #obra=id */
+  const setHash = id => { try { history.replaceState(null, '', '#obra=' + encodeURIComponent(id)); } catch (e) { /* nada */ } };
+  const clearHash = () => { if (/^#obra=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* nada */ } } };
+  function openFromHash() {
+    const m = /^#obra=(.+)$/.exec(location.hash); if (!m) return;
+    let id; try { id = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (byId(id)) openBook(id);
+  }
+
   /* ---------- contador del header ---------- */
   function refresh() {
     document.querySelectorAll('.cart-count').forEach(el => { el.textContent = count(); el.hidden = count() === 0; });
     if (drawer && drawer.classList.contains('open') && step !== 'checkout') renderDrawer();
   }
 
-  document.addEventListener('DOMContentLoaded', () => { build(); refresh(); });
+  document.addEventListener('DOMContentLoaded', () => { build(); bindShare(); refresh(); mountTopShare(); openFromHash(); });
+  window.addEventListener('hashchange', openFromHash);
   return { esc, money, byId, cover, coverFallback, chips, status, price, fromPrice, buyable, add, openBook, openCart, toast, count };
 })();
 
