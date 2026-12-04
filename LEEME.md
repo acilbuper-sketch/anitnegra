@@ -23,3 +23,14 @@ El carrito se guarda en el navegador. Al "Enviar pedido" se registra con Netlify
 aparece en Forms del panel de Netlify, con el detalle y el total). No cobra: respondés con el link o datos de pago
 y enviás los archivos. Si el envío falla, ofrece un correo prellenado a acilbuper@gmail.com.
 "Avisarme" (audiolibro/impreso) llega al formulario `aviso-formato`.
+
+## Libro navegable: lectura gratuita
+El formato navegable es gratis. En la ficha de cada obra con `readLink`, la fila "Libro navegable" no muestra precio
+y tiene el botón **Leer gratis ahora**, que abre el mismo enlace que "Lectura digital". No pasa por el carrito.
+Se controla con `free: true` en `SHOP.formats.navegable` (`js/config.js`).
+
+## Compartir
+- Franja superior de la portada y barra en la parte de arriba de cada ficha: WhatsApp, Facebook, X, Telegram, correo, copiar enlace y, en celulares, el menú nativo de compartir.
+- Cada obra tiene enlace directo: `https://anitnegra.netlify.app/#obra=ID` (el `id` de `js/books.js`). Al abrirlo se muestra la ficha.
+- La dirección base se configura en `SHOP.siteUrl` (`js/config.js`). Si cambia el dominio, actualizala ahí y en las etiquetas `og:` de `index.html`.
+- La vista previa al pegar un enlace usa los datos de la portada: título, descripción y sitio. Una vista previa propia por obra requeriría una página por obra.
