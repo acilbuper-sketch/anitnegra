@@ -34,3 +34,9 @@ Se controla con `free: true` en `SHOP.formats.navegable` (`js/config.js`).
 - Cada obra tiene enlace directo: `https://anitnegra.netlify.app/#obra=ID` (el `id` de `js/books.js`). Al abrirlo se muestra la ficha.
 - La dirección base se configura en `SHOP.siteUrl` (`js/config.js`). Si cambia el dominio, actualizala ahí y en las etiquetas `og:` de `index.html`.
 - La vista previa al pegar un enlace usa los datos de la portada: título, descripción y sitio. Una vista previa propia por obra requeriría una página por obra.
+
+## Página propia por obra
+- Cada obra con página vive en `obra/<id>/index.html` (por ejemplo `https://anitnegra.netlify.app/obra/lo-que-no-va/`). Tiene título, descripción, portada y datos para la vista previa al compartir, además de la ficha con formatos, el carrito y el enlace de lectura gratuita.
+- Las obras con página figuran en `OBRAS_CON_PAGINA` (al final de `js/config.js`). Para esas obras, los botones de compartir usan la página propia; para las demás, el enlace directo `#obra=ID`.
+- `sitemap.xml` lista la portada, el Atlas y las páginas de obra. Conviene enviarlo a Google Search Console.
+- Las páginas se generan a partir de `js/books.js`, `js/config.js`, el encabezado y el pie de `index.html`. Si cambiás datos de una obra, hay que regenerar su página.

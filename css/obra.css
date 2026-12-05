@@ -1,0 +1,22 @@
+/* Página de obra (obra/<id>/index.html). Usa las variables y la base de css/site.css y los estilos de ficha de css/shop.css. */
+.obra{padding-top:28px;padding-bottom:72px}
+.crumbs{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:18px;line-height:1.8}
+.crumbs a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.crumbs a:hover,.crumbs a:focus-visible{border-bottom-color:currentColor}
+.crumbs [aria-current]{color:var(--ink)}
+.obra-box{display:grid;grid-template-columns:340px minmax(0,1fr);background:var(--white);border:1px solid var(--line)}
+.obra-cover{position:relative;background:#1a1815;overflow:hidden;min-height:480px}
+.obra-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.obra .bm-body{padding:42px 44px}
+.obra .bm-body .share{padding-right:0}
+.obra .bm-body h1{font-size:clamp(36px,5vw,56px);line-height:.96;font-weight:500;margin-top:6px}
+.obra .bm-body h2.bm-h{font-size:26px;line-height:1.2;font-weight:500;margin:28px 0 8px}
+.obra-author,.obra-more{margin-top:44px;max-width:760px}
+section.obra-author,section.obra-more{padding:0;border:0;background:none}
+.obra-author h2,.obra-more h2{font-size:30px;font-weight:500;margin-bottom:8px}
+.obra-author .role{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--red);margin-bottom:10px}
+.obra-author p{color:#5f574f}
+.obra-more ul{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.obra-more a{display:block;border:1px solid var(--black);padding:12px 16px;font-size:12px;text-decoration:none;color:var(--ink)}
+.obra-more a:hover,.obra-more a:focus-visible{background:var(--black);color:#fff}
+@media(max-width:800px){.obra-box{grid-template-columns:1fr}.obra-cover{min-height:0;height:min(56svh,420px)}.obra .bm-body{padding:28px 22px}}

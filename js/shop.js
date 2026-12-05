@@ -148,6 +148,7 @@ const Shop = (() => {
     const links = [];
     if (b.readLink) links.push(`<a href="${esc(b.readLink)}" target="_blank" rel="noopener">${b.draft ? 'Ver edición web' : 'Lectura digital'} ↗</a>`);
     if (b.amazonLink) links.push(`<a href="${esc(b.amazonLink)}" target="_blank" rel="noopener">También en Amazon ↗</a>`);
+    if (hasPage(b)) links.push(`<a href="${/\/obra\/[^/]+\/?$/.test(location.pathname) ? '../../' : ''}obra/${encodeURIComponent(b.id)}/">Página de la obra →</a>`);
     $('#bmBody').dataset.book = b.id;
     const shareTitle = '«' + b.title + '»' + (b.author && b.author !== 'Por confirmar' ? ' · ' + b.author : '') + ' · Anitnegra Acilbuper Editores';
     $('#bmBody').innerHTML = `
@@ -262,7 +263,9 @@ const Shop = (() => {
     const here = location.href.split('#')[0];
     return (SHOP.siteUrl && /^https?:$/.test(location.protocol)) ? SHOP.siteUrl.replace(/\/+$/, '') + location.pathname : here;
   }
-  const shareUrl = b => baseUrl() + '#obra=' + encodeURIComponent(b.id);
+  const siteBase = () => (SHOP.siteUrl && /^https?:$/.test(location.protocol)) ? SHOP.siteUrl.replace(/\/+$/, '') : location.href.split('#')[0].replace(/[^/]*$/, '').replace(/\/$/, '');
+  const hasPage = b => typeof OBRAS_CON_PAGINA !== 'undefined' && OBRAS_CON_PAGINA.includes(b.id);
+  const shareUrl = b => hasPage(b) ? siteBase() + '/obra/' + encodeURIComponent(b.id) + '/' : baseUrl() + '#obra=' + encodeURIComponent(b.id);
   function shareBar(url, title, label) {
     const u = encodeURIComponent(url), t = encodeURIComponent(title), tu = encodeURIComponent(title + '\n' + url);
     const a = (href, txt, via) => `<a href="${href}" target="_blank" rel="noopener" aria-label="Compartir ${esc(label)} ${via}">${txt}</a>`;

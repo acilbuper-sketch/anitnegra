@@ -50,3 +50,6 @@ const COLLECTIONS = [
   { name: 'Trilogía Mineral',        blurb: 'Materia, tiempo y memoria en tres movimientos.' },
   { name: 'Ensayo y pensamiento',    blurb: 'Sociología, filosofía y cultura para pensar el presente.' }
 ];
+
+/* Obras con página propia (/obra/<id>/). Lo escribe generar_obras.py: no editar a mano. */
+const OBRAS_CON_PAGINA = ["lo-que-no-va"];
