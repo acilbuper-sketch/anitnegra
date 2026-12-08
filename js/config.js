@@ -22,7 +22,70 @@ const SHOP = {
   defaultStatus: { ebook: 'available', navegable: 'available', audiolibro: 'soon', fisico: 'soon' },
 
   // Medios de pago que se le ofrecen al comprador al cerrar el pedido
-  paymentMethods: ['Mercado Pago', 'Transferencia bancaria', 'PayPal (exterior)']
+  paymentMethods: ['Mercado Pago', 'Transferencia bancaria', 'PayPal (exterior)'],
+
+  /* COBRO CON MERCADO PAGO — un Link de pago por producto.
+     Creá el link en Mercado Pago (Cobrar > Link de pago) con el MISMO nombre y el MISMO precio que figura en la tienda,
+     copiá la URL (https://mpago.la/...) y pegala entre las comillas de la obra. Las obras que queden con '' siguen
+     funcionando como hasta ahora: el cliente recibe un correo tuyo con los datos de pago.
+     ⚠ Si cambiás el precio de un formato, recreá el link con el precio nuevo. */
+  /* LINK GENÉRICO POR FORMATO (más simple): un solo link para todos los libros de un mismo formato, por ejemplo
+     "Compra Ebook EPUB + PDF" a $ 6.500. Se usa sólo si el precio del libro en la tienda coincide con 'price';
+     si no coincide (por ejemplo una obra con precio propio), no se muestra el botón, para no cobrar de más ni de menos.
+     Un link específico de una obra (más abajo) tiene prioridad sobre el genérico. */
+  paymentLinksByFormat: {
+    ebook: { url: 'https://mpago.la/2z7E98Q', price: 6500 }
+  },
+
+  /* LINKS POR OBRA (opcional): clave "idObra:formato". */
+  paymentLinks: {
+    'promesa:ebook': '',  // La Promesa de la Sociología
+    'banalizacion:ebook': '',  // La Banalización de lo Sagrado
+    'lo-que-no-va:ebook': '',  // Lo que no va a ninguna parte
+    'cerro:ebook': '',  // El Cerro y las Dos Serpientes
+    'esteco:ebook': '',  // Esteco
+    'alimentacion:ebook': '',  // La Evolución de la Alimentación Humana
+    'hernando:ebook': '',  // Hernando
+    'tierra-promision:ebook': '',  // Tierra de Promisión
+    'color-cosas:ebook': '',  // El color de las cosas que duran
+    'meson:ebook': '',  // El Mesón de Fierro
+    'hechiceras:ebook': '',  // Las Hechiceras de Tuama
+    'caballero:ebook': '',  // El Caballero de la Orden de Santiago
+    'runauturunco:ebook': '',  // Runauturunco
+    'escritorio:ebook': '',  // El Escritorio de Piedra
+    'abisinia:ebook': '',  // El Libro que guardó Abisinia
+    'golem:ebook': '',  // El Gólem de Silicio
+    'arena:ebook': '',  // La Arena que Recuerda
+    'gnosis-meqabyan:ebook': '',  // La Gnosis de los Meqabyan
+    'traicion-sagrada:ebook': '',  // La Traición Sagrada
+    'evangelio-tomas:ebook': '',  // El Evangelio de Tomás
+    'los-que-vigilaban:ebook': '',  // Los que Vigilaban
+    'testamento:ebook': '',  // TESTAMENTO
+    'jubileos:ebook': '',  // El Libro de los Jubileos
+    'ciudad-perdio-cielo:ebook': '',  // La Ciudad que Perdió su Cielo
+    'funcionario:ebook': '',  // El Funcionario
+    'infernales:ebook': '',  // Las Infernales
+    'ciudad-cesares:ebook': '',  // La Ciudad de los Césares
+    'luz-caida:ebook': '',  // La Luz Caída
+    'milton:ebook': '',  // Milton, el poeta de la caída
+    'agua-sin-nombre:ebook': '',  // El Agua y lo que no tiene Nombre
+    'padron-mathala:ebook': '',  // El Padrón de Mathala
+    'mama-antula:ebook': '',  // Mama Antula
+    'fiesta-sumamao:ebook': '',  // La Fiesta
+    'produccion-intelectual:ebook': '',  // La producción intelectual de Santiago del Estero
+    'obrajes:ebook': '',  // Los obrajes del Chaco santiagueño
+    'poder-lengua:ebook': '',  // La lengua del poder, el poder de la lengua
+    'almas-monte:ebook': '',  // Las almas del monte
+    'revoca:ebook': '',  // La Revoca
+    'liga-carpinteros:ebook': '',  // La liga de carpinteros
+    'diario-henis:ebook': '',  // El diario de Henis
+    'historia-codicia:ebook': '',  // Historia universal de la codicia
+    'arquitecto-vacio:ebook': '',  // El arquitecto del vacío
+    'sangre-encomienda:ebook': '',  // Sangre y encomienda
+    'ceniza-carnaval:ebook': '',  // Ceniza de carnaval
+    'tractatus:ebook': '',  // Tractatus de Anima
+    'todo-a-su-alma:ebook': ''  // Todo a su alma
+  }
 };
 
 /* Biografías (bio = resumen de la tarjeta, full = biografía completa). Los autores que no figuren acá se muestran

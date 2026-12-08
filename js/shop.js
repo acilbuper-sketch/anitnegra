@@ -188,11 +188,36 @@ const Shop = (() => {
     renderDrawer(); drawer.classList.add('open'); lock(true);
     $('.cd-x', drawer).focus();
   }
+  /* Botones de pago con Mercado Pago (SHOP.paymentLinks, clave "idObra:formato"). Sólo si el cliente eligió Mercado Pago. */
+  function payBlock(order) {
+    const none = { intro: '', html: '' };
+    if (!order || order.medio !== 'Mercado Pago') return none;
+    const links = SHOP.paymentLinks || {};
+    const items = order.items || [];
+    const ok = [], pending = [];
+    items.forEach(i => {
+      const g = (SHOP.paymentLinksByFormat || {})[i.fmt];
+      const byFormat = g && g.price === price(byId(i.id), i.fmt) ? g.url : '';
+      const url = i.qty === 1 ? (links[i.id + ':' + i.fmt] || byFormat) : '';
+      (/^https:\/\//.test(url || '') ? ok : pending).push({ i, url });
+    });
+    if (!ok.length) return none;
+    const label = ({ i }) => `${esc(byId(i.id).short)} · ${esc(SHOP.formats[i.fmt].short)} · ${money(price(byId(i.id), i.fmt))}`;
+    const buttons = ok.map(x => `<a class="btn gold block" href="${esc(x.url)}" target="_blank" rel="noopener">Pagar ${label(x)} con Mercado Pago ↗</a>`).join('');
+    const multi = ok.length > 1 ? '<p class="muted small">Cada libro se paga con su propio botón.</p>' : '';
+    const rest = pending.length ? `<p class="muted small">Para ${pending.map(x => '«' + esc(byId(x.i.id).short) + '»').join(', ')} te escribimos con el enlace de pago.</p>` : '';
+    return {
+      intro: `Para completar la compra, pagá con Mercado Pago. Cuando se acredite el pago, te enviamos los archivos a <b>${esc(order.email)}</b>.`,
+      html: `<div style="display:grid;gap:4px;width:100%">${buttons}${multi}${rest}<p class="muted small">Si pagás con una cuenta de Mercado Pago de otro correo, avisanos con tu número de pedido.</p></div>`
+    };
+  }
   function renderDrawer() {
     const main = $('#cdMain');
     if (step === 'done') {
+      const pay = payBlock(lastOrder);
       main.innerHTML = `<div class="cd-done"><div class="kicker">Pedido recibido</div><h3>¡Gracias!</h3>
-        <p>Tu pedido <b>${esc(lastOrder.numero)}</b> quedó registrado. Te escribimos a <b>${esc(lastOrder.email)}</b> con las indicaciones de pago (${esc(lastOrder.medio)}) y, una vez confirmado, te enviamos los archivos.</p>
+        <p>Tu pedido <b>${esc(lastOrder.numero)}</b> quedó registrado. ${pay.intro || `Te escribimos a <b>${esc(lastOrder.email)}</b> con las indicaciones de pago (${esc(lastOrder.medio)}) y, una vez confirmado, te enviamos los archivos.`}</p>
+        ${pay.html}
         <button class="btn" data-close>Seguir explorando</button></div>`;
       return;
     }
@@ -224,7 +249,7 @@ const Shop = (() => {
         <label>Medio de pago preferido<select name="medio_pago">${SHOP.paymentMethods.map(m => `<option>${esc(m)}</option>`).join('')}</select></label>
         ${hasPhysical ? '<label>Dirección de envío<input name="direccion" autocomplete="street-address"></label>' : ''}
         <label>Notas (opcional)<textarea name="notas" rows="2"></textarea></label>
-        <p class="muted small">Al enviar, registramos tu pedido y te respondemos con el enlace o los datos de pago. No se cobra nada en este paso.</p>
+        <p class="muted small">Al enviar, registramos tu pedido. Si elegís Mercado Pago, en el paso siguiente te mostramos el botón para pagar; con otro medio, te escribimos con los datos de pago. No se cobra nada en este paso.</p>
         <p class="err" id="orderErr" hidden></p>
         <button class="btn gold block" type="submit">Enviar pedido · ${money(total())}</button></form>`;
     }
@@ -247,7 +272,7 @@ const Shop = (() => {
     const btn = $('button[type=submit]', form); btn.disabled = true; btn.textContent = 'Enviando…';
     post({ 'form-name': 'pedido', numero, ...fd, pedido: resumen, total: money(total()) })
       .then(() => {
-        lastOrder = { numero, email: fd.email, medio: fd.medio_pago };
+        lastOrder = { numero, email: fd.email, medio: fd.medio_pago, items: cart.map(i => ({ ...i })) };
         cart = []; save(); refresh(); step = 'done'; renderDrawer();
       })
       .catch(() => {
