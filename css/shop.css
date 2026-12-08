@@ -261,11 +261,14 @@ body.lock{overflow:hidden}
 .bm-body .share a:hover,.bm-body .share button:hover{color:var(--red)}
 @media(max-width:540px){.share{gap:0 14px}.share a,.share button{padding:11px 0}.bm-body .share{margin-top:-4px}}
 
-/* ---------- Logo: +20% de ancho (estirado en horizontal), sin cambiar el alto ---------- */
+/* ---------- Logo: +50% de ancho (estirado en horizontal), sin cambiar el alto ---------- */
 /* El margen derecho reserva el espacio extra para que el logo no tape el menú. */
-.logo{transform:scaleX(1.2);transform-origin:left center;margin-right:76px}
-@media(max-width:1100px){.logo{margin-right:64px}}
-@media(max-width:900px){.logo{margin-right:60px}}
-@media(max-width:540px){.logo{margin-right:min(10.4vw,46px)}}
-/* Tramo justo (901–1100 px): menú más compacto para absorber el logo más ancho */
-@media(min-width:901px) and (max-width:1100px){.nav{gap:10px}nav ul{gap:9px;letter-spacing:.06em}.nav-right{gap:10px}}
+.logo{transform:scaleX(1.5);transform-origin:left center;margin-right:190px}
+/* Pantallas medianas (901–1400 px): logo y menú compactos para que entre todo en una línea */
+@media(min-width:901px) and (max-width:1400px){.nav{gap:10px}nav ul{gap:9px;letter-spacing:.06em}.nav-right{gap:10px}.logo{width:26vw;margin-right:13vw}}
+/* Pantallas grandes justas (1401–1500 px) */
+@media(min-width:1401px) and (max-width:1500px){.nav{gap:12px}}
+/* Tablet y celular grande (541–900 px) */
+@media(max-width:900px){.logo{width:min(38vw,300px);margin-right:min(19vw,150px)}}
+/* Celular: el logo ocupa más ancho pero deja lugar al carrito y al menú */
+@media(max-width:540px){.logo{width:min(40vw,180px);margin-right:min(20vw,90px)}}
