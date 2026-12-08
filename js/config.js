@@ -13,13 +13,13 @@ const SHOP = {
   formats: {
     ebook:      { label: 'Ebook',            short: 'Ebook',    price: 6500,  detail: 'EPUB + PDF para cualquier lector o dispositivo.' },
     navegable:  { label: 'Libro navegable',  short: 'Navegable',price: 0, free: true, detail: 'Edición web con índice interactivo, para leer gratis en cualquier pantalla.' },
-    audiolibro: { label: 'Audiolibro',       short: 'Audio',    price: 12000, detail: 'Narración completa en capítulos, lista para escuchar.' },
+    audiolibro: { label: 'Audiolibro',       short: 'Audio',    price: 6500,  detail: 'Narración completa en capítulos, lista para escuchar.' },
     fisico:     { label: 'Edición impresa',  short: 'Impreso',  price: 24000, detail: 'Libro en papel, con envío.' }
   },
 
   // Estado por defecto de cada formato: 'available' | 'soon' | 'none'
   // (el navegable sólo se ofrece si la obra tiene lectura digital)
-  defaultStatus: { ebook: 'available', navegable: 'available', audiolibro: 'soon', fisico: 'soon' },
+  defaultStatus: { ebook: 'available', navegable: 'available', audiolibro: 'available', fisico: 'soon' },
 
   // Medios de pago que se le ofrecen al comprador al cerrar el pedido
   paymentMethods: ['Mercado Pago', 'Transferencia bancaria', 'PayPal (exterior)'],
@@ -34,7 +34,8 @@ const SHOP = {
      si no coincide (por ejemplo una obra con precio propio), no se muestra el botón, para no cobrar de más ni de menos.
      Un link específico de una obra (más abajo) tiene prioridad sobre el genérico. */
   paymentLinksByFormat: {
-    ebook: { url: 'https://mpago.la/2z7E98Q', price: 6500 }
+    ebook: { url: 'https://mpago.la/2z7E98Q', price: 6500 },
+    audiolibro: { url: 'https://mpago.la/2z7E98Q', price: 6500 }  // mismo link por ahora
   },
 
   /* LINKS POR OBRA (opcional): clave "idObra:formato". */

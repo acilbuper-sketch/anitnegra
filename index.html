@@ -367,7 +367,7 @@ footer{background:#0b0a09;color:#aaa29a;padding:38px 0}
   <div class="container">
     <div class="section-title reveal">
       <h2>Catálogo</h2>
-      <p>Busque por título, autor o colección. Cada obra puede adquirirse en ebook y, próximamente, en audiolibro y edición impresa. Además, se puede leer gratis en formato navegable.</p>
+      <p>Busque por título, autor o colección. Cada obra puede adquirirse en ebook y en audiolibro; la edición impresa se consulta según disponibilidad. Además, se puede leer gratis en formato navegable.</p>
     </div>
     <div class="cat-tools reveal">
       <div class="cat-row">
@@ -525,7 +525,7 @@ $('#collections').innerHTML = COLLECTIONS.map(c => {
 $('#formats').innerHTML = Object.entries(SHOP.formats).map(([k, f], i) => {
   const avail = BOOKS.some(b => Shop.status(b, k) === 'available');
   return '<article class="format' + (avail ? '' : ' is-soon') + '"><div class="num">0' + (i + 1) + '</div><h3>' + esc(f.label) + '</h3><p>' + esc(f.detail) + '</p>' +
-    (avail ? (f.free ? '<div class="from"><b>Lectura gratuita</b></div>' : '<div class="from">Desde <b>' + Shop.money(f.price) + '</b></div>') : '<span class="soon-tag">Próximamente</span>') + '</article>';
+    (avail ? (f.free ? '<div class="from"><b>Lectura gratuita</b></div>' : '<div class="from">Desde <b>' + Shop.money(f.price) + '</b></div>') : '<a class="soon-tag" href="#contacto">Consultar disponibilidad</a>') + '</article>';
 }).join('');
 
 /* ---- Autores ---- */

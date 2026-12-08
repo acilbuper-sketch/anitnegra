@@ -30,7 +30,7 @@ const Shop = (() => {
   function fromPrice(b) { const a = buyable(b); return a.length ? Math.min(...a.map(k => price(b, k))) : null; }
   function chips(b) {
     return FMT.filter(k => status(b, k) !== 'none').map(k =>
-      `<span class="fchip ${status(b, k) === 'available' ? 'on' : 'soon'}" title="${esc(SHOP.formats[k].label)}${status(b, k) === 'soon' ? ' · próximamente' : ''}">${esc(SHOP.formats[k].short)}</span>`).join('');
+      `<span class="fchip ${status(b, k) === 'available' ? 'on' : 'soon'}" title="${esc(SHOP.formats[k].label)}${status(b, k) === 'soon' ? ' · consultar disponibilidad' : ''}">${esc(SHOP.formats[k].short)}</span>`).join('');
   }
 
   /* ---------- portadas ---------- */
@@ -138,10 +138,10 @@ const Shop = (() => {
         ? `<a class="bm-add bm-read" href="${esc(b.readLink)}" target="_blank" rel="noopener">Leer gratis ahora</a>`
         : st === 'available'
           ? `<button class="bm-add" data-add="${esc(b.id)}" data-fmt="${k}">Agregar</button>`
-          : `<button class="bm-notify" data-notify="${k}">Avisarme</button>`;
+          : `<button class="bm-notify" data-notify="${k}">Consultar</button>`;
       return `<li class="fmt-row is-${st}">
         <div><b>${esc(f.label)}</b><span>${esc(f.detail)}</span></div>
-        <div class="fmt-buy">${free ? '' : `<em>${st === 'available' ? money(price(b, k)) : 'Próximamente'}</em>`}${action}</div>
+        <div class="fmt-buy">${free ? '' : `<em>${st === 'available' ? money(price(b, k)) : 'Consultar disponibilidad'}</em>`}${action}</div>
         ${st === 'soon' ? `<form class="notify" data-notify-form="${k}" hidden><input type="email" required placeholder="Tu correo" aria-label="Correo para avisarte"><button class="btn gold" type="submit">Enviar</button></form>` : ''}
       </li>`;
     }).join('');
@@ -176,7 +176,7 @@ const Shop = (() => {
     e.preventDefault();
     const b = byId($('#bmBody').dataset.book);
     const data = { 'form-name': 'aviso-formato', obra: b.title, formato: SHOP.formats[form.dataset.notifyForm].label, email: $('input', form).value };
-    post(data).then(() => { form.innerHTML = '<span class="ok">¡Listo! Te avisamos apenas esté disponible.</span>'; })
+    post(data).then(() => { form.innerHTML = '<span class="ok">¡Listo! Te escribimos para confirmarte la disponibilidad.</span>'; })
       .catch(() => { form.innerHTML = '<span class="err">No pudimos registrar tu correo. Escribinos a ' + esc(SHOP.contactEmail) + '.</span>'; });
   }
 

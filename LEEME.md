@@ -18,11 +18,15 @@ En `js/config.js`: `SHOP.formats` (precio base por formato) y `SHOP.defaultStatu
 Por obra se puede pisar: `"prices":{"ebook":4900}` o `"formats":{"audiolibro":"available"}`.
 **Los precios actuales son provisorios.**
 
-## Cómo funciona el pedido
-El carrito se guarda en el navegador. Al "Enviar pedido" se registra con Netlify Forms (formulario `pedido`,
-aparece en Forms del panel de Netlify, con el detalle y el total). No cobra: respondés con el link o datos de pago
-y enviás los archivos. Si el envío falla, ofrece un correo prellenado a acilbuper@gmail.com.
-"Avisarme" (audiolibro/impreso) llega al formulario `aviso-formato`.
+## Cómo funciona el pedido y el cobro
+El carrito se guarda en el navegador. Al "Enviar pedido" se registra con Netlify Forms (formulario `pedido`, aparece en Forms del panel de Netlify, con el detalle y el total).
+Si el cliente elige **Mercado Pago**, la pantalla de confirmación le muestra un botón "Pagar ... con Mercado Pago" que abre el link de pago. Con otro medio de pago (o sin link cargado) se le avisa que le escribís con los datos.
+Los links se cargan en `js/config.js`:
+- `paymentLinksByFormat`: un link genérico por formato (hoy ebook y audiolibro, ambos $ 6.500, con el mismo link "Compra Ebook EPUB + PDF"). Sólo se muestra el botón si el precio del libro coincide con `price`; si cambiás un precio, recreá el link y actualizá `price` y `url`.
+- `paymentLinks`: links por obra (opcional, clave `idObra:formato`); tienen prioridad sobre el genérico.
+El pago no se confirma solo: cuando Mercado Pago te avise, cruzalo con el mail del pedido y enviá los archivos. Si el envío del formulario falla, se ofrece un correo prellenado a acilbuper@gmail.com.
+"Consultar" (edición impresa) llega al formulario `aviso-formato`.
+Los audiolibros están a la venta en todas las obras; para dejar uno como "consultar" usá `"formats":{"audiolibro":"soon"}` en esa obra de `js/books.js`.
 
 ## Libro navegable: lectura gratuita
 El formato navegable es gratis. En la ficha de cada obra con `readLink`, la fila "Libro navegable" no muestra precio
