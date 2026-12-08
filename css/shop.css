@@ -260,3 +260,12 @@ body.lock{overflow:hidden}
 .bm-body .share{color:var(--muted);margin:-8px 0 24px;padding:0 46px 10px 0;border-bottom:1px solid var(--line)}
 .bm-body .share a:hover,.bm-body .share button:hover{color:var(--red)}
 @media(max-width:540px){.share{gap:0 14px}.share a,.share button{padding:11px 0}.bm-body .share{margin-top:-4px}}
+
+/* ---------- Logo: +20% de ancho (estirado en horizontal), sin cambiar el alto ---------- */
+/* El margen derecho reserva el espacio extra para que el logo no tape el menú. */
+.logo{transform:scaleX(1.2);transform-origin:left center;margin-right:76px}
+@media(max-width:1100px){.logo{margin-right:64px}}
+@media(max-width:900px){.logo{margin-right:60px}}
+@media(max-width:540px){.logo{margin-right:min(10.4vw,46px)}}
+/* Tramo justo (901–1100 px): menú más compacto para absorber el logo más ancho */
+@media(min-width:901px) and (max-width:1100px){.nav{gap:10px}nav ul{gap:9px;letter-spacing:.06em}.nav-right{gap:10px}}
